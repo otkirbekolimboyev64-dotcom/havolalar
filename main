@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ animated essence · html canvas flow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0c10;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .frame {
+      background: #11131f;
+      border-radius: 2.2rem;
+      padding: 0.8rem;
+      box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(90, 190, 255, 0.15) inset;
+    }
+
+    canvas {
+      display: block;
+      width: min(95vw, 95vh, 900px);
+      height: min(95vw, 95vh, 900px);
+      border-radius: 1.8rem;
+      box-shadow: 0 0 30px rgba(0, 180, 255, 0.3);
+      cursor: crosshair;
+      transition: box-shadow 0.2s ease;
+    }
+
+    canvas:hover {
+      box-shadow: 0 0 45px rgba(100, 200, 255, 0.6);
+    }
+
+    .legend {
+      margin-top: 1.2rem;
+      text-align: center;
+      color: #b1d9ff;
+      font-weight: 400;
+      letter-spacing: 2px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      opacity: 0.8;
+      text-shadow: 0 0 8px #3fa2ff;
+    }
+
+    .legend span {
+      display: inline-block;
+      background: rgba(20, 30, 50, 0.6);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.6rem;
+      border-radius: 60px;
+      border: 1px solid rgba(80, 180, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <canvas id="fluidCanvas" width="800" height="800"></canvas>
+    <div class="legend"><span>⚡ floating particles · move the mouse ⚡</span></div>
+  </div>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('fluidCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // aim for a consistent look, but we adjust to actual display size inside resize
+      let width = 800;
+      let height = 800;
+      
+      // set canvas resolution to crisp 800x800 (fixed for sharp particles)
+      canvas.width = 800;
+      canvas.height = 800;
+      
+      // but we also respect CSS scaling for retina / large screens — dimensions remain 800x800 logical
+      // particle system parameters
+      let particles = [];
+      const PARTICLE_COUNT = 280;
+      
+      // mouse influence (normalized 0..1)
+      let mouse = { x: 0.5, y: 0.5, inside: false };
+      
+      // track mouse movement
+      function handleMouseMove(e) {
+        const rect = canvas.getBoundingClientRect();
+        // scale actual mouse coordinates to canvas coordinate system (0..800)
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        
+        const rawX = (e.clientX - rect.left) * scaleX;
+        const rawY = (e.clientY - rect.top) * scaleY;
+        
+        // clamp and store normalized (0..1) for smooth influence
+        mouse.x = Math.min(1, Math.max(0, rawX / canvas.width));
+        mouse.y = Math.min(1, Math.max(0, rawY / canvas.height));
+        mouse.inside = true;
+      }
+      
+      function handleMouseLeave() {
+        mouse.inside = false;
+      }
+      
+      canvas.addEventListener('mousemove', handleMouseMove);
+      canvas.addEventListener('mouseleave', handleMouseLeave);
+      
+      // also touch support
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        
+        const rawX = (touch.clientX - rect.left) * scaleX;
+        const rawY = (touch.clientY - rect.top) * scaleY;
+        
+        mouse.x = Math.min(1, Math.max(0, rawX / canvas.width));
+        mouse.y = Math.min(1, Math.max(0, rawY / canvas.height));
+        mouse.inside = true;
+      }, { passive: false });
+      
+      canvas.addEventListener('touchend', () => {
+        mouse.inside = false;
+      });
+      canvas.addEventListener('touchcancel', () => {
+        mouse.inside = false;
+      });
+      
+      // particle class (simple physics with acceleration + repulsion)
+      class Particle {
+        constructor() {
+          this.x = Math.random();
+          this.y = Math.random();
+          this.vx = (Math.random() - 0.5) * 0.008;
+          this.vy = (Math.random() - 0.5) * 0.008;
+          this.radius = 3 + Math.random() * 4;        // 3–7 px
+          this.baseRadius = this.radius;
+          this.color = `hsl(${180 + Math.random() * 40}, 75%, 65%)`; // cyan-aqua range
+        }
+        
+        update() {
+          // boundary damping / soft containment (tend back to center with mild force)
+          const centerX = 0.5;
+          const centerY = 0.5;
+          const dxCenter = centerX - this.x;
+          const dyCenter = centerY - this.y;
+          const distToCenter = Math.hypot(dxCenter, dyCenter);
+          
+          // gentle spring toward center, but only if far from edges — keeps them from sticking
+          if (distToCenter > 0.25) {
+            const pull = 0.000015;  // tiny centripetal
+            this.vx += dxCenter * pull;
+            this.vy += dyCenter * pull;
+          }
+          
+          // mouse repulsion / attraction (if inside canvas)
+          if (mouse.inside) {
+            const dx = mouse.x - this.x;
+            const dy = mouse.y - this.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 0.18) {  // influence radius ≈ 15% of canvas
+              // repel stronger when mouse is close
+              const force = (0.18 - dist) * 0.002;  // push away
+              const normX = dx / (dist + 0.0001);
+              const normY = dy / (dist + 0.0001);
+              this.vx -= normX * force;
+              this.vy -= normY * force;
+              
+              // also make them slightly larger when near mouse (curious effect)
+              this.radius = Math.min(11, this.baseRadius + (0.18 - dist) * 35);
+            } else {
+              // slowly return to base radius
+              this.radius += (this.baseRadius - this.radius) * 0.03;
+            }
+          } else {
+            this.radius += (this.baseRadius - this.radius) * 0.03;
+          }
+          
+          // add random walk (tiny bit of noise)
+          this.vx += (Math.random() - 0.5) * 0.0006;
+          this.vy += (Math.random() - 0.5) * 0.0006;
+          
+          // speed limit (avoid explosion)
+          const maxSpeed = 0.008;
+          let sp = Math.hypot(this.vx, this.vy);
+          if (sp > maxSpeed) {
+            this.vx = (this.vx / sp) * maxSpeed;
+            this.vy = (this.vy / sp) * maxSpeed;
+          }
+          
+          // update position
+          this.x += this.vx;
+          this.y += this.vy;
+          
+          // wrap around edges with soft margin (actually bounce with slight energy loss)
+          // more interesting than hard clamp: bounce back
+          const bounceDamping = 0.92;
+          if (this.x <= 0.02) {
+            this.x = 0.02;
+            this.vx = Math.abs(this.vx) * bounceDamping;
+          } else if (this.x >= 0.98) {
+            this.x = 0.98;
+            this.vx = -Math.abs(this.vx) * bounceDamping;
+          }
+          
+          if (this.y <= 0.02) {
+            this.y = 0.02;
+            this.vy = Math.abs(this.vy) * bounceDamping;
+          } else if (this.y >= 0.98) {
+            this.y = 0.98;
+            this.vy = -Math.abs(this.vy) * bounceDamping;
+          }
+        }
+        
+        draw(ctx, w, h) {
+          const screenX = this.x * w;
+          const screenY = this.y * h;
+          const r = Math.max(1.2, this.radius * (0.9 + 0.2 * Math.sin(Date.now() * 0.003 + this.x * 20))); // subtle pulse
+          
+          ctx.beginPath();
+          ctx.arc(screenX, screenY, r, 0, Math.PI * 2);
+          
+          // fill with soft gradient (adds depth)
+          const gradient = ctx.createRadialGradient(screenX-1, screenY-1, r*0.3, screenX, screenY, r*1.5);
+          gradient.addColorStop(0, 'white');
+          gradient.addColorStop(0.4, this.color);
+          gradient.addColorStop(1, 'rgba(30, 140, 210, 0.2)');
+          
+          ctx.fillStyle = gradient;
+          ctx.fill();
+          
+          // tiny highlight
+          ctx.shadowColor = '#8fcbff';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0; // reset for other drawings
+        }
+      }
+      
+      // background line network (draws connections between close particles)
+      function drawConnections(particles, ctx, w, h) {
+        const connectionDist = 0.12; // normalized distance threshold
+        const maxAlpha = 0.25;
+        
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const p1 = particles[i];
+            const p2 = particles[j];
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            
+            if (dist < connectionDist) {
+              const alpha = (1 - dist / connectionDist) * maxAlpha;
+              const x1 = p1.x * w;
+              const y1 = p1.y * h;
+              const x2 = p2.x * w;
+              const y2 = p2.y * h;
+              
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.strokeStyle = `rgba(110, 200, 250, ${alpha})`;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      
+      // initialise particles
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(new Particle());
+      }
+      
+      // animation loop
+      let lastTimestamp = 0;
+      
+      function animate() {
+        // clear canvas with dark translucent background for trails (fade effect)
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // draw a very subtle gradient background to give depth
+        const bgGrad = ctx.createLinearGradient(0, 0, canvas.width*0.5, canvas.height);
+        bgGrad.addColorStop(0, '#0c1125');
+        bgGrad.addColorStop(1, '#142433');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // update particle physics
+        for (let p of particles) {
+          p.update();
+        }
+        
+        // draw faint connections (before particles so particles are on top)
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = '#407090';
+        drawConnections(particles, ctx, canvas.width, canvas.height);
+        ctx.shadowBlur = 0;
+        
+        // draw particles
+        for (let p of particles) {
+          p.draw(ctx, canvas.width, canvas.height);
+        }
+        
+        // optional tiny glow around mouse
+        if (mouse.inside) {
+          ctx.shadowBlur = 35;
+          ctx.shadowColor = '#aae0ff';
+          ctx.beginPath();
+          ctx.arc(mouse.x * canvas.width, mouse.y * canvas.height, 20, 0, 2 * Math.PI);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+          ctx.fill();
+          
+          // draw subtle crosshair hint
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(mouse.x * canvas.width, mouse.y * canvas.height, 8, 0, 2 * Math.PI);
+          ctx.strokeStyle = 'rgba(190, 230, 255, 0.4)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        
+        requestAnimationFrame(animate);
+      }
+      
+      animate();
+      
+      // optional: respond to window resize to keep canvas crisp (already fixed size, but we can adjust if needed)
+      // we keep 800x800, no scaling distortion because CSS preserves aspect.
+      // for completeness, if devicePixel ratio changes dramatically we could redraw, but not needed.
+      
+      // small extra: mouse out fallback
+      window.addEventListener('mouseout', (e) => {
+        if (e.target === canvas) mouse.inside = false;
+      });
+      
+      // restart animation on click? not needed, but we can regenerate random positions for fun?
+      canvas.addEventListener('dblclick', () => {
+        for (let p of particles) {
+          p.x = Math.random();
+          p.y = Math.random();
+          p.vx = (Math.random() - 0.5) * 0.005;
+          p.vy = (Math.random() - 0.5) * 0.005;
+        }
+      });
+      
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Havolalar (Links) - O'zbekcha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 780px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 40px rgba(0, 20, 40, 0.15);
+            transition: 0.25s ease;
+            border: 1px solid rgba(0, 120, 255, 0.08);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0a1e3c;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 18px;
+            margin-bottom: 30px;
+        }
+
+        h1 small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #3b82f6;
+            background: #e6f0ff;
+            padding: 4px 18px;
+            border-radius: 60px;
+            margin-left: 8px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin: 30px 0 16px 0;
+            color: #1e293b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: "◆";
+            color: #3b82f6;
+            font-size: 1.2rem;
+        }
+
+        .link-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 24px;
+            margin: 8px 0 10px 0;
+            padding-left: 6px;
+        }
+
+        .link-item {
+            background: #f8faff;
+            padding: 12px 22px;
+            border-radius: 60px;
+            border: 1px solid #e2edff;
+            transition: 0.2s;
+            font-size: 1.05rem;
+        }
+
+        .link-item:hover {
+            background: #e3edfe;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(59, 130, 246, 0.15);
+        }
+
+        a {
+            text-decoration: none;
+            color: #0a2a5c;
+            font-weight: 500;
+        }
+
+        a i {
+            font-style: normal;
+            margin-right: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1e293b;
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 12px;
+            border-radius: 30px;
+            margin-left: 8px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            vertical-align: middle;
+        }
+
+        .badge-blue {
+            background: #2563eb;
+        }
+
+        .badge-gray {
+            background: #475569;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px dashed #d0ddeb;
+            margin: 38px 0 28px 0;
+        }
+
+        .info-box {
+            background: #f1f6fe;
+            border-radius: 30px;
+            padding: 24px 28px;
+            margin-top: 25px;
+            border-left: 6px solid #3b82f6;
+        }
+
+        .info-box p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #1e293b;
+            margin: 6px 0;
+        }
+
+        .info-box code {
+            background: #d9e6fc;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+        }
+
+        .btn-demo {
+            background: #0a1e3c;
+            border: none;
+            color: white;
+            padding: 10px 26px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .btn-demo:hover {
+            background: #1e3a8a;
+            transform: scale(1.02);
+            box-shadow: 0 6px 14px rgba(0, 60, 180, 0.3);
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            color: #5e6f8d;
+            font-size: 0.9rem;
+            text-align: center;
+            border-top: 1px solid #dce5f0;
+            padding-top: 28px;
+        }
+
+        .footer-note span {
+            background: #eef3fa;
+            padding: 3px 14px;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 550px) {
+            .card {
+                padding: 26px 18px;
+            }
+            h1 {
+                font-size: 1.7rem;
+                flex-wrap: wrap;
+            }
+            .link-grid {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .link-item {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+
+        <h1>
+            🌐 Havolalar
+            <small>links</small>
+        </h1>
+
+        <!-- 1-qism: Ijtimoiy tarmoqlar -->
+        <h2>Ijtimoiy tarmoqlar</h2>
+        <div class="link-grid">
+            <div class="link-item">
+                <a href="https://www.google.com" target="_blank" title="Google’ni yangi oynada ochadi">
+                    <i>🔍</i> Google
+                    <span class="badge badge-blue">target="_blank"</span>
+                </a>
+            </div>
+            <div class="link-item">
+                <a href="https://www.youtube.com" target="_blank" title="YouTube’ni yangi oynada ochadi">
+                    <i>▶️</i> Youtube
+                    <span class="badge badge-blue">target="_blank"</span>
+                </a>
+            </div>
+            <div class="link-item">
+                <a href="https://t.me" target="_blank" title="Telegramni yangi oynada ochadi">
+                    <i>✈️</i> Telegram
+                    <span class="badge badge-blue">target="_blank"</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 2-qism: Bog'lanish -->
+        <h2>Bog‘lanish</h2>
+        <div class="link-grid">
+            <div class="link-item">
+                <a href="mailto:example@mail.uz" title="Email dasturini ochadi (mailto:)">
+                    <i>📧</i> email yozish
+                    <span class="badge badge-gray">mailto:</span>
+                </a>
+            </div>
+            <div class="link-item">
+                <a href="tel:+998123456789" title="Telefon qilish (mobil qurilmalarda)">
+                    <i>📞</i> Telefon: 0 123 456 789
+                    <span class="badge badge-gray">tel:</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3-qism: Sinov / placeholder -->
+        <h2>Sinov</h2>
+        <div class="link-grid">
+            <div class="link-item">
+                <a href="#" title="Bu havola hech qayerga ketmaydi (placeholder)">
+                    <i>⛔</i> Hech qayerga
+                    <span class="badge badge-gray">href="#"</span>
+                </a>
+            </div>
+            <div class="link-item">
+                <a href="#" title="Yuklab olish simulyatsiyasi (faqat ko‘rinish)">
+                    <i>⬇️</i> Yuklab olish
+                    <span class="badge badge-gray">demo</span>
+                </a>
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- Tushuntirish bloki: rasmda keltirilgan ma'lumotlar -->
+        <div class="info-box">
+            <p><strong>📘 Havolalar haqida:</strong></p>
+            <p>
+                <code>target="_blank"</code> — yangi oynada ochadi &nbsp;|&nbsp;
+                <code>mailto:</code> — email dasturini ochadi &nbsp;|&nbsp;
+                <code>tel:</code> — telefon qilish (mobil qurilmalarda) &nbsp;|&nbsp;
+                <code>href="#"</code> — hech qayerga ketmaydi (placeholder)
+            </p>
+            <p style="margin-top: 12px; font-weight: 500;">
+                🖱️ Havolalarni bosing va farqini ko‘rsating!
+            </p>
+            <!-- kichik interaktiv eslatma -->
+            <button class="btn-demo" onclick="alert('✅ Havolalar ishlamoqda! Farqni sezdingizmi?')">
+                Havolalarni sinab ko‘ring
+            </button>
+        </div>
+
+        <!-- qo'shimcha: rasmda keltirilgan "email yozish" va "Telefon" satrlari -->
+        <div style="margin-top: 20px; padding: 12px 18px; background: #fafcff; border-radius: 30px; border: 1px solid #dce5f0; display: flex; flex-wrap: wrap; gap: 12px 20px;">
+            <span style="color: #1e3a5f;">📧 email yozish</span>
+            <span style="color: #1e3a5f;">📞 Telefon: 0 123 456 789</span>
+            <span style="color: #64748b; font-style: italic;">Havolalar güzel</span>
+        </div>
+
+        <div class="footer-note">
+            <span>✅ Barcha havolalar interaktiv — <a href="#" style="color: #2563eb; text-decoration: underline;">Sinov</a> qismi faqat namuna</span>
+        </div>
+
+    </div>
+
+    <script>
+        // sahifadagi barcha havolalarga kichik konsol xabari (ixtiyoriy)
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // faqat href="#" bo'lganlar uchun oldini olish (placeholder)
+                if (this.getAttribute('href') === '#') {
+                    e.preventDefault();
+                    alert('⛔ Bu havola "href="#" — hech qayerga ketmaydi. (placeholder)');
+                } else {
+                    // boshqa havolalar ishlayveradi, lekin biz ularni to'xtatmaymiz
+                    console.log(`Havola bosildi: ${this.href}`);
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
